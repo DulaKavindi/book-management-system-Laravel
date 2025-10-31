@@ -54,33 +54,38 @@ class BookController extends Controller
             'book_category_id' => 'required|exists:book_categories,id',
         ]);
 
-        // Check for an existing book with same title+author (case-insensitive).
-        $title = trim($request->input('title'));
-        $author = trim($request->input('author'));
+        try {
+            // Check for an existing book with same title+author (case-insensitive).
+            $title = trim($request->input('title'));
+            $author = trim($request->input('author'));
 
-        $existing = Book::whereRaw('LOWER(title) = ?', [strtolower($title)])
-                        ->whereRaw('LOWER(author) = ?', [strtolower($author)])
-                        ->first();
+            $existing = Book::whereRaw('LOWER(title) = ?', [strtolower($title)])
+                            ->whereRaw('LOWER(author) = ?', [strtolower($author)])
+                            ->first();
 
-        if ($existing) {
-            // If the book exists, increment its stock and optionally update price/category
-            $addStock = (int) $request->input('stock', 0);
-            if ($addStock > 0) {
-                $existing->increment('stock', $addStock);
+            if ($existing) {
+                // If the book exists, increment its stock and optionally update price/category
+                $addStock = (int) $request->input('stock', 0);
+                if ($addStock > 0) {
+                    $existing->increment('stock', $addStock);
+                }
+
+                // Update price and category to the latest provided values
+                $existing->update([
+                    'price' => $request->input('price'),
+                    'book_category_id' => $request->input('book_category_id'),
+                ]);
+
+                return redirect()->route('books.index')->with('success', 'Existing book updated — stock increased.');
             }
 
-            // Update price and category to the latest provided values
-            $existing->update([
-                'price' => $request->input('price'),
-                'book_category_id' => $request->input('book_category_id'),
-            ]);
+            Book::create($request->all());
 
-            return redirect()->route('books.index')->with('success', 'Existing book updated — stock increased.');
+            return redirect()->route('books.index')->with('success', 'Book added successfully!');
+    } catch (\Throwable $e) {
+            logger()->error('Error storing book: ' . $e->getMessage(), ['exception' => $e]);
+            return redirect()->back()->withInput()->with('error', 'An unexpected error occurred while saving the book.');
         }
-
-        Book::create($request->all());
-
-        return redirect()->route('books.index')->with('success', 'Book added successfully!');
     }
 
     // Show form to edit book
@@ -101,17 +106,25 @@ class BookController extends Controller
             'stock' => 'required|integer|min:0',
             'book_category_id' => 'required|exists:book_categories,id',
         ]);
-
-        $book->update($request->all());
-
-        return redirect()->route('books.index')->with('success', 'Book updated successfully!');
+        try {
+            $book->update($request->all());
+            return redirect()->route('books.index')->with('success', 'Book updated successfully!');
+    } catch (\Throwable $e) {
+            logger()->error('Error updating book: ' . $e->getMessage(), ['exception' => $e, 'book_id' => $book->id]);
+            return redirect()->back()->withInput()->with('error', 'An unexpected error occurred while updating the book.');
+        }
     }
 
     // Delete book
     public function destroy(Book $book)
     {
-        $book->delete();
-        return redirect()->route('books.index')->with('success', 'Book deleted successfully!');
+        try {
+            $book->delete();
+            return redirect()->route('books.index')->with('success', 'Book deleted successfully!');
+    } catch (\Throwable $e) {
+            logger()->error('Error deleting book: ' . $e->getMessage(), ['exception' => $e, 'book_id' => $book->id]);
+            return redirect()->back()->with('error', 'Unable to delete the book at this time.');
+        }
     }
 
     // Show book details and recent transactions

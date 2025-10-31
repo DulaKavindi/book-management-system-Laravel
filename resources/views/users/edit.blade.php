@@ -9,7 +9,7 @@
         <div class="mb-6 p-4 rounded-lg bg-red-100 text-red-800 border border-red-300 shadow-sm">
             <ul class="list-disc pl-6 space-y-1">
                 @foreach($errors->all() as $error)
-                    <li>⚠️ {{ $error }}</li>
+                    <li>{{ $error }}</li>
                 @endforeach
             </ul>
         </div>

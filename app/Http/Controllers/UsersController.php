@@ -55,7 +55,6 @@ class UsersController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email,' . $user->id,
             'phone' => 'required|string|max:50',
-            // membership unique except for current user
             'membership' => 'required|string|max:100|unique:users,membership,' . $user->id,
         ]);
 

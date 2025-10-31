@@ -45,9 +45,7 @@ class User extends Authenticatable
         'password' => 'hashed',
     ];
 
-    /**
-     * The books borrowed/related to the user (pivot table: book_user).
-     */
+    
     public function books()
     {
         return $this->belongsToMany(Book::class, 'book_user', 'user_id', 'book_id')

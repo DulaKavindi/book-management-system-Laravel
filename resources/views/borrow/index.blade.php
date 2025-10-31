@@ -17,6 +17,16 @@
         </div>
     @endif
 
+    @if($errors->any())
+        <div class="mb-4 p-3 rounded bg-red-100 text-red-800">
+            <ul class="list-disc pl-5">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     {{-- Issue Book Section --}}
     <div class="mb-10 p-6 border border-gray-200 rounded-xl bg-gray-50 hover:shadow-md transition-shadow duration-200">
         <h2 class="text-xl font-semibold text-gray-700 mb-4 flex items-center gap-2">
