@@ -1,0 +1,20 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+/* Custom utilities or component classes can be added below (before utilities) */
+.badge {
+    display: inline-block;
+    padding: 0.25rem 0.5rem; /* px-2 py-1 */
+    border-radius: 0.25rem;
+    font-size: 0.875rem;
+}
+.badge-success { background-color: #16a34a; color: #ffffff; }
+.badge-warning { background-color: #f59e0b; color: #000000; }
+.badge-danger { background-color: #dc2626; color: #ffffff; }
+
+body { background-color: #f9fafb; color: #374151; }
+
+@tailwind utilities;
+

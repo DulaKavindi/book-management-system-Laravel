@@ -1,0 +1,57 @@
+@extends('layouts.app')
+
+@section('content')
+<div class="bg-white p-6 rounded shadow">
+    <h1 class="text-2xl font-semibold mb-4">Edit Book</h1>
+
+    @if($errors->any())
+        <div class="mb-4 p-3 rounded bg-red-100 text-red-800">
+            <ul class="list-disc pl-5">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <form action="{{ route('books.update', $book->id) }}" method="POST" class="space-y-4">
+        @csrf
+        @method('PUT')
+
+        <div>
+            <label class="block font-medium">Title</label>
+            <input type="text" name="title" value="{{ old('title', $book->title) }}" required class="mt-1 block w-full border rounded px-3 py-2" />
+        </div>
+
+        <div>
+            <label class="block font-medium">Author</label>
+            <input type="text" name="author" value="{{ old('author', $book->author) }}" required class="mt-1 block w-full border rounded px-3 py-2" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label class="block font-medium">Price</label>
+                <input type="number" step="0.01" name="price" value="{{ old('price', $book->price) }}" required class="mt-1 block w-full border rounded px-3 py-2" />
+            </div>
+            <div>
+                <label class="block font-medium">Stock</label>
+                <input type="number" name="stock" value="{{ old('stock', $book->stock) }}" required class="mt-1 block w-full border rounded px-3 py-2" />
+            </div>
+        </div>
+
+        <div>
+            <label class="block font-medium">Category</label>
+            <select name="book_category_id" required class="mt-1 block w-full border rounded px-3 py-2">
+                @foreach($categories as $category)
+                    <option value="{{ $category->id }}" {{ $book->book_category_id == $category->id ? 'selected' : '' }}>{{ $category->name }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <a href="{{ route('books.index') }}" class="btn btn-outline">Cancel</a>
+            <button type="submit" class="btn btn-primary">Update</button>
+        </div>
+    </form>
+</div>
+@endsection
